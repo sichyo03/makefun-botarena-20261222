@@ -1,0 +1,107 @@
+/* BotArena arena theme: dark dispatch hall, amber vs cyan bots, big type
+   so seed + log hash stay readable when screenshots shrink. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #0b0f17; color: #e8eef7;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  width: 1280px; height: 800px; overflow: hidden;
+}
+#topbar {
+  display: flex; align-items: center; gap: 22px;
+  padding: 12px 22px 10px; border-bottom: 3px solid #f5a623;
+  background: linear-gradient(90deg, #101827, #0b0f17);
+}
+#brand { font-size: 40px; font-weight: 900; letter-spacing: 1px; }
+#brand span { color: #f5a623; }
+#paradox { flex: 1; font-size: 19px; line-height: 1.25; color: #c9d6ea; }
+#paradox b { color: #ffd166; }
+#tabs { display: flex; gap: 6px; }
+#tabs button {
+  background: #182238; color: #c9d6ea; border: 1px solid #2c3d63;
+  border-radius: 8px; padding: 9px 13px; font-size: 16px; font-weight: 700;
+  cursor: pointer;
+}
+#tabs button.on { background: #f5a623; color: #14100a; border-color: #f5a623; }
+#screen { padding: 14px 22px; height: 668px; }
+#rules-strip {
+  padding: 8px 22px; font-size: 15.5px; color: #93a7c4;
+  border-top: 1px solid #22304d; white-space: nowrap; overflow: hidden;
+}
+.seed-hash {
+  font-family: Consolas, "Courier New", monospace; font-weight: 800;
+  color: #ffd166; letter-spacing: 1px;
+}
+.bot-card {
+  border-radius: 14px; padding: 14px 18px; background: #121c2e;
+  border: 2px solid #2c3d63;
+}
+.bot-card.amber { border-color: #f5a623; }
+.bot-card.cyan { border-color: #22c3d6; }
+.bot-name { font-size: 34px; font-weight: 900; }
+.amber .bot-name { color: #ffb63d; }
+.cyan .bot-name { color: #3fd6ea; }
+.bot-style { font-size: 16px; color: #93a7c4; }
+.big-score { font-size: 64px; font-weight: 900; line-height: 1; }
+.capbar { height: 20px; background: #1c2942; border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
+.capbar i { display: block; height: 100%; }
+.amber .capbar i { background: #f5a623; }
+.cyan .capbar i { background: #22c3d6; }
+.cap-label { font-size: 17px; font-weight: 700; color: #c9d6ea; }
+.panel {
+  background: #101827; border: 1px solid #2c3d63; border-radius: 14px;
+  padding: 14px 18px;
+}
+.panel h3 { font-size: 19px; color: #ffd166; letter-spacing: .4px; margin-bottom: 8px; }
+.order-card { text-align: center; }
+.order-title { font-size: 24px; font-weight: 800; color: #c9d6ea; }
+.order-nums { font-size: 30px; font-weight: 900; margin: 4px 0; }
+.bid-row { display: flex; justify-content: space-around; margin-top: 8px; }
+.bid { font-size: 44px; font-weight: 900; font-family: Consolas, monospace; }
+.bid small { display: block; font-size: 15px; color: #93a7c4; font-family: inherit; }
+.bid.win { color: #7ee787; }
+.bid.lose { color: #5f7292; text-decoration: line-through; }
+.why { font-size: 20px; font-weight: 700; color: #ffd166; margin-top: 8px; }
+.timeline { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; margin-top: 6px; }
+.timeline i {
+  height: 26px; border-radius: 4px; background: #1c2942; color: #0b0f17;
+  font-style: normal; font-size: 13px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.timeline i.a { background: #f5a623; }
+.timeline i.b { background: #22c3d6; }
+.timeline i.none { background: #33415e; color: #93a7c4; }
+.timeline i.now { outline: 3px solid #fff; }
+.controls { display: flex; gap: 8px; align-items: center; }
+.controls button, .controls select, .controls input {
+  background: #182238; color: #e8eef7; border: 1px solid #2c3d63;
+  border-radius: 8px; padding: 8px 12px; font-size: 17px; font-weight: 700;
+}
+.controls button { cursor: pointer; }
+.controls button:hover { background: #f5a623; color: #14100a; }
+table { width: 100%; border-collapse: collapse; font-size: 17.5px; }
+th { text-align: right; color: #ffd166; padding: 5px 10px; border-bottom: 2px solid #f5a623; }
+th:first-child, td:first-child { text-align: left; }
+td { text-align: right; padding: 3px 10px; border-bottom: 1px solid #1c2942; font-variant-numeric: tabular-nums; }
+td.name { font-weight: 800; }
+tr.top td { background: #1a2438; }
+.audit-strip {
+  display: flex; gap: 14px; margin-top: 12px;
+}
+.audit-box {
+  flex: 1; background: #121c2e; border: 1px solid #2c3d63; border-radius: 12px;
+  padding: 10px 14px; text-align: center;
+}
+.audit-box .n { font-size: 30px; font-weight: 900; color: #ffd166; }
+.audit-box .l { font-size: 15px; color: #93a7c4; font-weight: 700; }
+pre.code {
+  background: #0d1420; border: 1px solid #2c3d63; border-radius: 10px;
+  padding: 12px 16px; font-size: 17px; line-height: 1.45; color: #b7f0c2;
+  font-family: Consolas, "Courier New", monospace; white-space: pre-wrap;
+}
+textarea {
+  width: 100%; background: #0d1420; color: #e8eef7; border: 1px solid #2c3d63;
+  border-radius: 10px; padding: 10px; font-family: Consolas, monospace; font-size: 14px;
+}
+.giant { font-size: 52px; font-weight: 900; line-height: 1.05; }
+.verified { color: #7ee787; font-weight: 900; }
+.regret { color: #ff8a7a; font-weight: 800; }

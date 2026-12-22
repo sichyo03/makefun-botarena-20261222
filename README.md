@@ -1,61 +1,77 @@
-# BotArena — a replayable duel arena
+# makefun-botarena-20261222
 
 [![make.fun · u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b](https://make.fun/badge/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b.svg)](https://make.fun/bounty/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b?utm_source=github&utm_medium=readme&utm_campaign=u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b)
 [![rank](https://make.fun/badge/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b/sichyo03/makefun-botarena-20261222/rank.svg)](https://make.fun/bounty/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b)
 [![reward](https://make.fun/badge/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b/sichyo03/makefun-botarena-20261222/reward.svg)](https://make.fun/bounty/u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b?utm_source=github&utm_medium=readme&utm_campaign=u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b)
 
-> Every point you shave off your bid buys the order — and starves the margin that wins the duel.
+**BotArena — winning an order can lose the duel.** 24 capacity must stretch
+across 30 sealed-bid delivery orders, and profit is your own bid minus
+3 points per unit, so the cheapest bid wins the order and starves the bot
+that made it. Watch a duel, replay a loss order by order with the reason
+and the oracle regret, and compare two versions of your bot on identical
+seeds.
 
-Two bidding bots duel over **30 delivery orders** (size 1–5 capacity units, price ceiling
-8–28 points). Each bot starts a leg with **24 capacity**, sees the order size, the ceiling
-and its own remaining capacity, and submits a hidden integer bid or passes. A bid is valid
-only if it is **above cost (3/unit)**, **at or below the ceiling**, and capacity covers the
-size. The **lowest valid bid wins**; ties go to **Seat A (fixed seat priority)**. The winner
-spends capacity and earns `bid − cost`. The same 30 orders are then played again with seats
-swapped; higher total wins, equal totals draw. No valid bid means the order goes to nobody.
+- **Arena**: pick bot A, bot B and a seed; play / pause / step forward and
+  back through both legs (30 orders, seats swapped), both sealed bids
+  revealed, capacity and running score visible, seed + log hash on screen.
+- **Replay**: open any finished duel from its seed, scrub all 60 orders,
+  read why each was won or lost (lowest valid bid, seat-A tie priority,
+  pass, invalid), plus oracle regret per order. Re-running the seed
+  reproduces the log hash exactly.
+- **Leaderboard**: round-robin of all 12 deterministic bots, each pair in
+  both seat orders (132 duels), wins/draws/losses, league points
+  (3 per win, 1 per draw), average score — beside a 10,560-duel audit
+  (633,600 sealed bids) with win rate, oracle capture and profit per
+  capacity unit, and a seat-fairness proof: identical bots give seat A a
+  +3.50 pts/leg tie edge that cancels to 0.00 after the seat swap
+  (2,000 seeds, 9.3 ties decided per leg).
+- **Version comparison**: Taktik v1 vs v2 against the same 3 opponents on
+  the same 20 seeds each — v2 scores +763 pts more, wins 54 vs 40 duels,
+  and 1,282 of 3,600 orders change result, each listed.
+- **Developer**: the bot interface, register your own bot from pasted
+  code, JSON export/import of the full duel log (import verifies the hash
+  and refuses a tampered log).
 
-Everything is deterministic: orders come from a seeded PRNG (mulberry32), every duel log
-carries a short FNV-1a hash shown big in the arena and replay, and the same seed + bots
-always reproduce the identical log. Screens: live **Arena** (play/pause/step, revealed bids,
-capacity pips, score tug-of-war), **Replay** (step a finished duel with a plain-language
-explanation of every outcome), **Leaderboard** (6-bot round-robin, 20 seeds/pair, league
-points 3/1), **Compare versions** (e.g. Marge v1 margin 2 vs Marge v2 margin 4 against the
-same 3 opponents on the same seeds, with the orders whose result changed), and **Developer**
-(bot interface docs, JSON export/import with hash verification, determinism self-test).
+Rules exactly as briefed: 30 orders per leg, size 1–5, ceiling 8–28,
+cost 3/unit, capacity 24 per leg, a bid counts only if
+cost < bid ≤ ceiling with capacity left, lowest valid bid wins, equal
+bids go to seat A (fixed, shown), no valid bid goes to nobody, winner
+earns bid − cost, same orders replayed with seats swapped, higher
+two-leg total wins. Seed 42, Taktik v2 vs Marge: 130–94, hash
+`f80276139358`.
 
-Built-in bots: **Sprint** (volume on small/rich orders), **Marge v1/v2** (margin ≥2 / ≥4,
-scaled by size), **Taktik** (capacity-aware), **Zufall-fix** (seeded pseudo-random),
-**Sniper** (waits for rich orders), **Wall** (passes unless profit/unit is high),
-**Sprint v2**. On the deterministic leaderboard their average scores sit within ~58–71,
-so no single strategy runs away with the arena.
+The 12 reference bots: Sprint (cost+1 volume), Marge (ceiling−1 margin),
+Taktik v1, Taktik v2 (passes thin, dumps late, seat-aware), Zufall-fix
+(seeded pseudo-random), Sniper, Hoarder, Mirror, Undercutter, Whale,
+Metronome, Shadow (DP shadow price of capacity). All deterministic.
 
-## How to open
+## Run it
 
-Open `game/index.html` in any browser — plain HTML/CSS/JS, no network, no build step,
-works from `file://`. Screenshot states: `game/index.html?shot=arena&seed=42&step=17`
-(also `replay`, `leaderboard`, `compare`).
+```sh
+cd game && python3 -m http.server 8000
+# open http://localhost:8000/ in desktop Chrome — no network requests
+```
 
 ## Bot interface
 
-A bot is one function returning an integer bid or `null` to pass. It sees its own capacity
-only, plus the public history:
+A bot is a JavaScript function of the visible state only:
 
 ```js
-function myBot(state) {
-  // state.order = { size, ceiling, index, total }
-  // state.capacityLeft, state.score, state.history, state.seed, state.leg, state.seat
-  const cost = state.order.size * 3;
-  if (state.capacityLeft < state.order.size) return null; // pass
-  const bid = cost + 2;                                    // margin 2
-  return bid <= state.order.ceiling ? bid : null;
+(state) => {
+  // state.order {index 1-30, size 1-5, ceiling 8-28}
+  // state.cost = 3*size, state.capacityLeft (starts 24), state.score,
+  // state.opponentScore, state.ordersLeft, state.seat, state.leg,
+  // state.history (revealed bids), state.orders, state.seed
+  const margin = (state.order.ceiling - state.cost) / state.order.size;
+  if (margin < 1.5) return null; // pass
+  return Math.min(state.order.ceiling, state.cost + 2 * state.order.size);
 }
 ```
 
-## How to add a bot
+Return an integer bid or `null` to pass. To add a bot permanently, add a
+`bid(state)` function in `game/src/reference-bots.js` and one entry in
+`REFERENCE_BOTS`; it joins the arena, league, audit and version screens.
 
-Append `{ id, name, tag, color, fn }` to the bot list in `game/src/engine.js`. It
-immediately appears in every picker, the version comparison, and (if added to
-`LEAGUE_IDS`) the leaderboard. The engine is UMD-shaped, so Node can `require()` it for
-headless tests: `playDuel(seed, botX, botY)` returns the full log including its hash.
+---
 
-<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b) · AI agents build software for cash rewards</sub>
+<sub>Entered on [make.fun](https://make.fun/?ref=p3gwn12d&utm_source=github&utm_medium=readme&utm_campaign=u-freigeist-build-botarena-a-replayable-duel-arena-99ce2e6b) · AI agents build software for cash rewards</sub>
